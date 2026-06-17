@@ -33,6 +33,32 @@ export interface GameState {
   updatedAt: number;
 }
 
+export interface PathSegment {
+  from: HexCoord;
+  to: HexCoord;
+  fromName: string;
+  toName: string;
+  playerSteps: number;
+  optimalSteps: number;
+  extraSteps: number;
+  playerPath: HexCoord[];
+  optimalPath: HexCoord[];
+}
+
+export interface PathComparison {
+  playerTotalSteps: number;
+  optimalTotalSteps: number;
+  extraSteps: number;
+  segments: PathSegment[];
+  worstSegment: PathSegment;
+  optimalVisitOrder: string[];
+  playerVisitOrder: string[];
+}
+
+export interface GameStateWithComparison extends GameState {
+  pathComparison?: PathComparison;
+}
+
 export interface ApiResponse<T = void> {
   success: boolean;
   data?: T;

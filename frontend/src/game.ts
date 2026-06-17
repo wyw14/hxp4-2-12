@@ -1,5 +1,5 @@
 import './styles.css';
-import { GameState, HexCoord, HexType } from './types';
+import { GameState, HexCoord, HexType, GameStateWithComparison, PathComparison } from './types';
 import { HexGridRenderer } from './hexGrid';
 import { createGame, getGame, extendMycelium, undoMove, resetGame, findPath } from './api';
 import { coordKey, findPathAStar, PixelCoord } from './hexUtils';
@@ -13,7 +13,7 @@ interface GameUI {
 
 export class FungiGame {
   private ui: GameUI;
-  private gameState: GameState | null = null;
+  private gameState: GameStateWithComparison | null = null;
   private hexGrid: HexGridRenderer;
   private selectedLevel = 1;
   private message: { text: string; type: MessageType } | null = null;
@@ -231,6 +231,8 @@ export class FungiGame {
     const steps = this.gameState!.steps;
     const optimal = this.gameState!.optimalSteps;
     const ratio = steps / optimal;
+    const extraSteps = steps - optimal;
+    const comparison = this.gameState!.pathComparison;
 
     let stars = 3;
     let starText = '⭐⭐⭐';
@@ -242,23 +244,88 @@ export class FungiGame {
       starText = '⭐⭐☆';
     }
 
+    let segmentsHtml = '';
+    let worstSegmentHtml = '';
+    let orderHtml = '';
+
+    if (comparison) {
+      segmentsHtml = `
+        <div class="comparison-section">
+          <div class="comparison-title">📊 分段对比</div>
+          <div class="segments-list">
+            ${comparison.segments.map((seg, idx) => `
+              <div class="segment-item ${seg.extraSteps > 0 ? 'has-extra' : ''} ${comparison.worstSegment === seg ? 'worst-segment' : ''}">
+                <div class="segment-header">
+                  <span class="segment-name">${seg.fromName} → ${seg.toName}</span>
+                  ${seg.extraSteps > 0 ? `<span class="segment-badge extra">+${seg.extraSteps}</span>` : `<span class="segment-badge optimal">最优</span>`}
+                </div>
+                <div class="segment-stats">
+                  <span>你: <strong>${seg.playerSteps}</strong> 步</span>
+                  <span>最优: <strong>${seg.optimalSteps}</strong> 步</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      if (comparison.worstSegment && comparison.worstSegment.extraSteps > 0) {
+        worstSegmentHtml = `
+          <div class="worst-section">
+            <div class="worst-title">🔍 最绕的一段</div>
+            <div class="worst-content">
+              <div class="worst-path">${comparison.worstSegment.fromName} → ${comparison.worstSegment.toName}</div>
+              <div class="worst-stats">
+                多走了 <span class="worst-extra">${comparison.worstSegment.extraSteps}</span> 步
+                <span class="worst-hint">（你走了 ${comparison.worstSegment.playerSteps} 步，最优只需 ${comparison.worstSegment.optimalSteps} 步）</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      orderHtml = `
+        <div class="order-section">
+          <div class="order-row">
+            <span class="order-label">你的顺序:</span>
+            <span class="order-path">${comparison.playerVisitOrder.join(' → ')}</span>
+          </div>
+          <div class="order-row">
+            <span class="order-label">最优顺序:</span>
+            <span class="order-path optimal">${comparison.optimalVisitOrder.join(' → ')}</span>
+          </div>
+        </div>
+      `;
+    }
+
     modal.innerHTML = `
-      <div class="win-modal-content">
+      <div class="win-modal-content large">
         <div class="win-title">🎉 连接成功！</div>
         <div style="margin: 16px 0;">${starText.split('').map((s, i) => `<span class="star ${s === '⭐' ? 'filled' : ''}" style="animation-delay: ${i * 0.15}s">${s}</span>`).join('')}</div>
-        <div class="win-stats">
+
+        <div class="win-stats comparison-stats">
           <div class="win-stat">
             <div class="win-stat-label">你的步数</div>
             <div class="win-stat-value">${steps}</div>
           </div>
+          <div class="win-stat comparison-diff">
+            <div class="win-stat-label">多走步数</div>
+            <div class="win-stat-value ${extraSteps === 0 ? 'info' : 'warning'}">${extraSteps > 0 ? '+' : ''}${extraSteps}</div>
+          </div>
           <div class="win-stat">
             <div class="win-stat-label">最优步数</div>
-            <div class="win-stat-value">${optimal}</div>
+            <div class="win-stat-value info">${optimal}</div>
           </div>
         </div>
-        <div style="color: #8a8a9a; font-size: 13px; margin-bottom: 24px;">
+
+        ${orderHtml}
+        ${worstSegmentHtml}
+        ${segmentsHtml}
+
+        <div style="color: #8a8a9a; font-size: 13px; margin: 20px 0;">
           ${stars === 3 ? '完美！你找到了最优解！' : stars === 2 ? '表现不错，还能更优！' : '再接再厉，寻找更短的路径！'}
         </div>
+
         <div style="display: flex; gap: 10px; flex-direction: column;">
           ${this.selectedLevel < 5 ? `<button class="btn btn-primary" id="next-level-btn">🚀 下一关</button>` : ''}
           <button class="btn btn-secondary" id="replay-btn">🔄 再玩一次</button>

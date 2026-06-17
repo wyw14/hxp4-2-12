@@ -406,6 +406,191 @@ body {
   100% { transform: scale(1); }
 }
 
+.win-modal-content.large {
+  max-width: 500px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 30px;
+}
+
+.win-modal-content.large::-webkit-scrollbar {
+  width: 6px;
+}
+
+.win-modal-content.large::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.win-modal-content.large::-webkit-scrollbar-thumb {
+  background: rgba(126, 217, 87, 0.3);
+  border-radius: 3px;
+}
+
+.comparison-stats {
+  grid-template-columns: 1fr 1fr 1fr !important;
+  margin: 20px 0;
+}
+
+.comparison-diff .win-stat-value.warning {
+  color: #ffb84d;
+}
+
+.order-section {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.order-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.order-row:last-child {
+  margin-bottom: 0;
+}
+
+.order-label {
+  font-size: 12px;
+  color: #8a8a9a;
+}
+
+.order-path {
+  font-size: 13px;
+  color: #e0e0e0;
+  word-break: break-all;
+}
+
+.order-path.optimal {
+  color: #7ed957;
+}
+
+.worst-section {
+  background: linear-gradient(135deg, rgba(255, 184, 77, 0.1), rgba(255, 184, 77, 0.05));
+  border: 1px solid rgba(255, 184, 77, 0.3);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.worst-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffb84d;
+  margin-bottom: 8px;
+}
+
+.worst-content {
+  text-align: center;
+}
+
+.worst-path {
+  font-size: 15px;
+  font-weight: 600;
+  color: #e0e0e0;
+  margin-bottom: 8px;
+}
+
+.worst-stats {
+  font-size: 13px;
+  color: #b0b0c0;
+}
+
+.worst-extra {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ff6b6b;
+  margin: 0 4px;
+}
+
+.worst-hint {
+  display: block;
+  font-size: 11px;
+  color: #8a8a9a;
+  margin-top: 4px;
+}
+
+.comparison-section {
+  margin-bottom: 16px;
+}
+
+.comparison-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #5fa8d3;
+  margin-bottom: 12px;
+}
+
+.segments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.segment-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 12px;
+  transition: all 0.2s;
+}
+
+.segment-item.has-extra {
+  border-color: rgba(255, 184, 77, 0.3);
+  background: rgba(255, 184, 77, 0.05);
+}
+
+.segment-item.worst-segment {
+  border-color: rgba(255, 107, 107, 0.5);
+  background: rgba(255, 107, 107, 0.1);
+}
+
+.segment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.segment-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #e0e0e0;
+}
+
+.segment-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.segment-badge.extra {
+  background: rgba(255, 107, 107, 0.2);
+  color: #ff6b6b;
+}
+
+.segment-badge.optimal {
+  background: rgba(126, 217, 87, 0.2);
+  color: #7ed957;
+}
+
+.segment-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: #8a8a9a;
+}
+
+.segment-stats strong {
+  color: #e0e0e0;
+}
+
 @media (max-width: 960px) {
   .game-container {
     flex-direction: column;
@@ -420,5 +605,9 @@ body {
   .game-panel {
     width: 100%;
     max-width: 600px;
+  }
+
+  .comparison-stats {
+    grid-template-columns: 1fr 1fr 1fr !important;
   }
 }
